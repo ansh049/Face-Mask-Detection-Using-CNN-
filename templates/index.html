@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mask Check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="device">
+
+    <header class="device-header">
+      <div class="brand">
+        <span class="brand-mark">◎</span>
+        <span class="brand-name">MASK&nbsp;CHECK</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        SYSTEM READY
+      </div>
+    </header>
+
+    <p class="tagline">Frame a face. We'll tell you what the camera sees — mask, or no mask.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if prediction %}
+      {# ---------- RESULT STATE ---------- #}
+      <div class="viewfinder result {{ 'ok' if is_wearing_mask else 'alert' }}">
+        <span class="bracket tl"></span>
+        <span class="bracket tr"></span>
+        <span class="bracket bl"></span>
+        <span class="bracket br"></span>
+        <img src="{{ image_url }}" alt="Uploaded image" class="frame-image">
+      </div>
+
+      <div class="readout {{ 'ok' if is_wearing_mask else 'alert' }}">
+        <div class="readout-row">
+          <span class="readout-key">STATUS</span>
+          <span class="readout-value">
+            {{ "MASK DETECTED" if is_wearing_mask else "NO MASK DETECTED" }}
+          </span>
+        </div>
+        <div class="readout-row">
+          <span class="readout-key">CONFIDENCE</span>
+          <span class="readout-value">{{ confidence }}%</span>
+        </div>
+        <div class="confidence-bar">
+          <div class="confidence-fill" style="width: {{ confidence }}%;"></div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">Check another photo</a>
+
+    {% else %}
+      {# ---------- UPLOAD STATE ---------- #}
+      <form action="/predict" method="post" enctype="multipart/form-data" id="upload-form">
+        <label for="file-input" class="viewfinder dropzone" id="dropzone">
+          <span class="bracket tl"></span>
+          <span class="bracket tr"></span>
+          <span class="bracket bl"></span>
+          <span class="bracket br"></span>
+
+          <div class="dropzone-prompt" id="dropzone-prompt">
+            <svg class="camera-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 16C6 14.3431 7.34315 13 9 13H14L16.5 9H31.5L34 13H39C40.6569 13 42 14.3431 42 16V36C42 37.6569 40.6569 39 39 39H9C7.34315 39 6 37.6569 6 36V16Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="24" cy="25" r="8" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span class="dropzone-text">Drop an image, or click to browse</span>
+            <span class="dropzone-caption">JPG, PNG, or WEBP</span>
+          </div>
+
+          <img id="preview-image" class="frame-image hidden" alt="Selected preview">
+
+          <div class="scan-overlay" id="scan-overlay">
+            <span class="scan-line"></span>
+            <span class="scan-text">ANALYZING FRAME…</span>
+          </div>
+        </label>
+
+        <input type="file" name="file" id="file-input" accept="image/*" required hidden>
+
+        <button type="submit" class="btn btn-primary hidden" id="submit-btn">Run mask check</button>
+      </form>
+    {% endif %}
+
+    <footer class="device-footer">Runs locally &middot; nothing leaves your machine</footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
