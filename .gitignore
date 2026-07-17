@@ -1,0 +1,20 @@
+# Trained model (too large / binary — host separately, see README)
+*.h5
+*.keras
+*.pb
+
+# Runtime-generated uploads
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+.venv/
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/
